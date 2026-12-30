@@ -92,6 +92,10 @@ npm run dev
 
 技术栈为 Electron、TypeScript 和 React。`src/main/` 负责识别工作线程、翻译和本地存储，`src/renderer/` 负责主界面与字幕窗口，`src/preload.ts` 定义两者之间的接口。macOS 翻译助手位于 `native/apple-translation/`。
 
+### 项目主页
+
+主页源码位于 [`site/`](site/)。运行 `npm run site:dev` 本地预览，运行 `npm run site:build` 生成 `site/dist/`。GitHub Pages 采用 Actions 工作流部署，仓库首次发布时需在 Pages 设置中选择 GitHub Actions。[仓库的 Pages 设置](https://github.com/89171/AudioAuto/settings/pages)
+
 ### 分发与应用内更新
 
 分发包按平台和架构构建。macOS 生成 DMG 与更新用 ZIP，Windows 生成 NSIS 安装包，Linux 生成 AppImage。
