@@ -1,0 +1,42 @@
+{
+  "name": "autotext",
+  "productName": "AutoText",
+  "version": "0.8.0",
+  "private": true,
+  "description": "实时系统音频转写、翻译与桌面字幕",
+  "author": "AutoText",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "preview:web": "npm run build && vite preview --config vite.web.config.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && electron-vite build",
+    "start": "electron-vite preview",
+    "package": "npm run build && electron-builder --dir --publish never",
+    "dist": "npm run build && electron-builder --publish never",
+    "release": "npm run build && node scripts/release.mjs",
+    "prebuild": "node scripts/build-apple-translation.mjs",
+    "predev": "node scripts/build-apple-translation.mjs"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sherpa-onnx": "2.0.4",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "electron": "^43.0.0",
+    "electron-builder": "^26.8.1",
+    "electron-vite": "^5.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}

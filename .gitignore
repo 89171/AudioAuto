@@ -1,0 +1,7 @@
+node_modules/
+out/
+dist/
+.autotext/
+*.log
+.DS_Store
+build/apple-translation/

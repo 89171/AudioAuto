@@ -1,0 +1,46 @@
+appId: app.autotext.desktop
+productName: AutoText
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  - build/tray*.png
+  - build/*-LICENSE.txt
+extraResources:
+  - from: build
+    to: .
+    filter:
+      - punctuation-zh-en.onnx
+icon: build/icon.png
+asar: true
+asarUnpack:
+  - out/main/**/*
+  - node_modules/sherpa-onnx/**/*
+npmRebuild: false
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+mac:
+  category: public.app-category.productivity
+  minimumSystemVersion: "14.2"
+  extraResources:
+    - from: build/apple-translation
+      to: .
+      filter:
+        - AutoText Translation.app/**/*
+  target:
+    - dmg
+    - zip
+  extendInfo:
+    NSAudioCaptureUsageDescription: "AutoText 需要采集系统音频以实时生成字幕。"
+    NSMicrophoneUsageDescription: "AutoText 需要访问所选音频输入设备以生成字幕。"
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  category: Utility
+  target:
+    - AppImage
