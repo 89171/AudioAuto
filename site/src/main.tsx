@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight, ArrowUpRight, AudioLines, Captions, Check, Copy, FileAudio,
-  Github, Mic, Monitor, Pause, Play, Terminal
+  Github, Mic, Monitor, Pause, Play, Plus, Terminal
 } from 'lucide-react'
 import { version } from '../../package.json'
 import icon from '../../build/icon.png'
+import { defaults, type Settings } from '../../src/shared/config'
 import { modelIds, modelLabels } from '../../src/shared/models'
 import { captionSamples, pageCopy, type Locale } from './copy'
 import './style.css'
@@ -15,6 +16,12 @@ const screenshot = `${import.meta.env.BASE_URL}autotext-live.webp`
 const commands = [`git clone ${repo}.git`, 'cd AudioAuto', 'npm ci', 'npm run dev']
 const featureIcons = [AudioLines, Captions, Mic, FileAudio]
 const languageKey = 'autotext-site-language'
+const previewDefaults = {
+  mode: defaults.overlay.mode,
+  fontSize: defaults.overlay.fontSize,
+  opacity: Math.round(defaults.overlay.opacity * 100)
+}
+const previewModes = ['both', 'original', 'translation'] as const
 
 function initialLocale(): Locale {
   const query = new URLSearchParams(window.location.search).get('lang')
@@ -63,6 +70,8 @@ function CaptionDemo({ locale }: { locale: Locale }) {
   const t = pageCopy[locale]
   const [line, setLine] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [appearance, setAppearance] = useState(previewDefaults)
+  const { fontSize, mode, opacity } = appearance
   const sample = captionSamples[line]
   const lastLine = captionSamples.length - 1
 
@@ -83,25 +92,46 @@ function CaptionDemo({ locale }: { locale: Locale }) {
   }
 
   return (
-    <aside className="caption-demo" aria-label={t.demo} data-playing={playing}>
-      <div className="caption-top">
-        <div className="caption-label">
-          <span className="caption-signal" aria-hidden="true"><i /><i /><i /><i /></span>
-          <span>{t.demo}</span>
-          <span className="caption-time">{sample.time}</span>
+    <div className="caption-demo" data-playing={playing}>
+      <div className="caption-stage">
+        <div className="caption-top">
+          <div className="caption-label">
+            <span className="caption-signal" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span>{t.demo}</span>
+            <span className="caption-time">{sample.time}</span>
+          </div>
+          <button type="button" onClick={togglePlayback}>
+            {playing ? <Pause size={13} /> : <Play size={13} />}
+            {playing ? t.pause : t.play}
+          </button>
         </div>
-        <button type="button" onClick={togglePlayback}>
-          {playing ? <Pause size={13} /> : <Play size={13} />}
-          {playing ? t.pause : t.play}
+        <div className="caption-lines" aria-live="polite" aria-atomic="true" style={{
+          '--caption-size': `${fontSize}px`, '--caption-opacity': opacity / 100
+        } as CSSProperties}>
+          <div key={line}>
+            {mode !== 'translation' && <p lang="en">{sample.en}</p>}
+            {mode !== 'original' && <p lang="zh-CN">{sample.zh}</p>}
+          </div>
+        </div>
+      </div>
+      <fieldset className="caption-controls">
+        <legend>{t.previewOptions}</legend>
+        <label htmlFor="caption-size">{t.previewSize}<span aria-hidden="true">{fontSize} px</span></label>
+        <input id="caption-size" type="range" min={16} max={34} value={fontSize} aria-valuetext={`${fontSize} px`}
+          onChange={(event) => setAppearance({ ...appearance, fontSize: Number(event.target.value) })} />
+        <label htmlFor="caption-opacity">{t.previewOpacity}<span aria-hidden="true">{opacity}%</span></label>
+        <input id="caption-opacity" type="range" min={35} max={100} value={opacity} aria-valuetext={`${opacity}%`}
+          onChange={(event) => setAppearance({ ...appearance, opacity: Number(event.target.value) })} />
+        <label htmlFor="caption-mode">{t.previewMode}</label>
+        <select id="caption-mode" value={mode}
+          onChange={(event) => setAppearance({ ...appearance, mode: event.target.value as Settings['overlay']['mode'] })}>
+          {previewModes.map((value) => <option key={value} value={value}>{t.previewModes[value]}</option>)}
+        </select>
+        <button className="caption-reset" type="button" onClick={() => setAppearance(previewDefaults)}>
+          {t.previewReset}
         </button>
-      </div>
-      <div className="caption-lines" aria-live="polite">
-        <div key={line}>
-          <p lang={t.htmlLang}>{sample[locale]}</p>
-          <p lang={locale === 'zh' ? 'en' : 'zh-CN'}>{sample[locale === 'zh' ? 'en' : 'zh']}</p>
-        </div>
-      </div>
-    </aside>
+      </fieldset>
+    </div>
   )
 }
 
@@ -139,6 +169,9 @@ function App() {
   }, [t])
 
   useEffect(() => {
+    const initialSection = document.getElementById(window.location.hash.slice(1))
+    initialSection?.scrollIntoView({ behavior: 'instant' })
+
     if (!('IntersectionObserver' in window)) return
 
     const observer = new IntersectionObserver((entries) => {
@@ -161,8 +194,11 @@ function App() {
           <Brand label={t.home} />
           <nav aria-label={t.navigation}>
             <a href="#features">{t.features}</a>
+            <a href="#quick-start">{t.quickStart}</a>
+            <a href="#preview">{t.preview}</a>
             <a href="#models">{t.models}</a>
             <a href="#install">{t.install}</a>
+            <a href="#faq">{t.faq}</a>
           </nav>
           <div className="nav-actions">
             <div className="language" role="group" aria-label={t.language}>
@@ -180,7 +216,7 @@ function App() {
             <p>{t.intro}</p>
             <div className="hero-actions">
               <a href="#install" className="button primary">{t.install} <ArrowRight size={17} /></a>
-              <a href={repo} className="button secondary"><Github size={17} aria-hidden="true" /> {t.source}</a>
+              <a href="#preview" className="button secondary"><Captions size={17} aria-hidden="true" /> {t.preview}</a>
             </div>
             <div className="platforms"><Monitor size={15} aria-hidden="true" /> macOS 14.2+ · Windows · Linux</div>
           </div>
@@ -194,7 +230,6 @@ function App() {
                 <a href={screenshot} target="_blank" rel="noreferrer">{t.viewScreenshot} <ArrowUpRight size={13} /></a>
               </figcaption>
             </figure>
-            <CaptionDemo locale={locale} />
           </div>
         </section>
         <section className="section wrap" id="features" aria-labelledby="features-title">
@@ -214,6 +249,25 @@ function App() {
                 )
               })}
             </div>
+          </div>
+        </section>
+        <section className="section wrap quick-start" id="quick-start" aria-labelledby="quick-start-title">
+          <div data-reveal>
+            <h2 id="quick-start-title">{t.quickStartHeading}</h2>
+            <ol className="quick-start-steps">
+              {t.quickStartSteps.map(({ title, detail }, index) => (
+                <li key={index}>
+                  <h3>{title}</h3>
+                  <p>{detail}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section className="section wrap preview-section" id="preview" aria-labelledby="preview-title">
+          <div data-reveal>
+            <h2 id="preview-title">{t.previewHeading}</h2>
+            <CaptionDemo locale={locale} />
           </div>
         </section>
         <section className="model-section" id="models" aria-labelledby="models-title">
@@ -244,6 +298,17 @@ function App() {
             <a className="text-link" href={`${repo}#开发与发布`}>{t.packaging} <ArrowUpRight size={16} /></a>
           </div>
           <InstallCommands locale={locale} />
+        </section>
+        <section className="section wrap split faq" id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title" data-reveal>{t.faqHeading}</h2>
+          <div className="faq-items">
+            {t.faqItems.map(({ question, answer }, index) => (
+              <details key={index}>
+                <summary>{question}<Plus size={17} aria-hidden="true" /></summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
       <footer className="site-footer">
