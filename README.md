@@ -94,7 +94,7 @@ npm run dev
 
 ### 项目主页
 
-主页源码位于 [`site/`](site/)。运行 `npm run site:dev` 本地预览，运行 `npm run site:build` 生成 `site/dist/`。GitHub Pages 采用 Actions 工作流部署，仓库首次发布时需在 Pages 设置中选择 GitHub Actions。[仓库的 Pages 设置](https://github.com/89171/AudioAuto/settings/pages)
+主页源码位于 [`site/`](site/)。运行 `npm run site:dev` 启动开发服务器。运行 `npm run site:build` 生成 `site/dist/`，再运行 `npm run site:preview` 预览构建结果。GitHub Pages 采用 Actions 工作流部署，仓库首次发布时需在 Pages 设置中选择 GitHub Actions。[仓库的 Pages 设置](https://github.com/89171/AudioAuto/settings/pages)
 
 ### 分发与应用内更新
 

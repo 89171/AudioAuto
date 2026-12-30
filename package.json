@@ -21,7 +21,8 @@
     "prebuild": "node scripts/build-apple-translation.mjs",
     "predev": "node scripts/build-apple-translation.mjs",
     "site:dev": "vite --config vite.site.config.ts",
-    "site:build": "vite build --config vite.site.config.ts"
+    "site:build": "vite build --config vite.site.config.ts",
+    "site:preview": "vite preview --config vite.site.config.ts"
   },
   "dependencies": {
     "electron-updater": "^6.6.2",
