@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight, ArrowUpRight, AudioLines, Captions, Check, Copy, FileAudio,
@@ -146,6 +146,7 @@ function Brand({ label }: { label: string }) {
 
 function App() {
   const [locale, setLocale] = useState(initialLocale)
+  const header = useRef<HTMLElement>(null)
   const t = pageCopy[locale]
 
   function changeLocale(next: Locale) {
@@ -159,6 +160,22 @@ function App() {
       // The URL also retains the language when storage is unavailable.
     }
   }
+
+  useLayoutEffect(() => {
+    const element = header.current
+    if (!element) return
+
+    const rootStyle = document.documentElement.style
+    const measureHeader = () => rootStyle.setProperty('--site-header-height', `${element.getBoundingClientRect().height}px`)
+    measureHeader()
+
+    const observer = new ResizeObserver(measureHeader)
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      rootStyle.removeProperty('--site-header-height')
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = t.htmlLang
@@ -189,7 +206,7 @@ function App() {
   return (
     <>
       <a href="#content" className="skip">{t.skip}</a>
-      <header className="site-header" id="top">
+      <header className="site-header" ref={header}>
         <div className="wrap nav">
           <Brand label={t.home} />
           <nav aria-label={t.navigation}>
