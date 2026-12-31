@@ -11,8 +11,10 @@
   --purple-dark: #603bc8;
   --paper: #fff;
   --workspace: #f8f9fd;
+  --titlebar-height: 62px;
 }
 * { box-sizing: border-box; }
+:root:has(.shell) { scroll-padding-block-start: var(--titlebar-height); }
 body { margin: 0; }
 button, input, select { font: inherit; }
 button { color: inherit; cursor: pointer; }
@@ -22,8 +24,20 @@ button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-v
 button, summary { -webkit-app-region: no-drag; }
 button svg, summary svg { flex-shrink: 0; }
 h1, h2, p { margin: 0; }
-.shell { min-height: 100vh; display: grid; grid-template: 62px 1fr / 216px minmax(0, 1fr); background: var(--workspace); }
-.titlebar { grid-column: 1 / -1; position: relative; z-index: 4; display: flex; align-items: center; gap: 26px; padding: 0 26px; background: #fff; border-bottom: 1px solid var(--line); -webkit-app-region: drag; }
+.shell { min-height: 100vh; display: grid; grid-template: var(--titlebar-height) 1fr / 216px minmax(0, 1fr); background: var(--workspace); }
+.titlebar {
+  grid-column: 1 / -1;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 0 26px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
 .brand { display: flex; align-items: center; gap: 11px; }
 .brand strong { font-size: 20px; letter-spacing: -.8px; font-weight: 750; }
 .brand-mark { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 10px; background: linear-gradient(150deg, #986cf1, #7049d9); color: white; box-shadow: 0 3px 8px #7954dc30, inset 0 1px 1px #ffffff35; }
